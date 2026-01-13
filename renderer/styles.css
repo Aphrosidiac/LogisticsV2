@@ -25,6 +25,10 @@
     --border: rgba(255, 255, 255, 0.08);
 }
 
+html {
+    height: 100%;
+}
+
 body {
     font-family: 'Segoe UI', -apple-system, sans-serif;
     font-size: 14px;
@@ -658,6 +662,15 @@ tr:last-child td {
 
 ::-webkit-scrollbar-track {
     background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
 }
 
 /* Detailed Distribution Results */
