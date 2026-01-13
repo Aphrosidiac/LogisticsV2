@@ -452,6 +452,22 @@ function setupIPC() {
     })
 }
 
+async function checkExistingWhatsAppSession() {
+    const sessionPath = path.join(app.getPath('userData'), 'whatsapp-session')
+    try {
+        const stats = await fs.stat(sessionPath)
+        if (stats.isDirectory()) {
+            const files = await fs.readdir(sessionPath)
+            // Check if session folder has any files (indicating a previous session)
+            return files.length > 0
+        }
+    } catch (error) {
+        // Session folder doesn't exist yet
+        return false
+    }
+    return false
+}
+
 function initWhatsApp() {
     if (whatsappManager) return
     whatsappManager = new WhatsAppManager(app.getPath('userData'))
@@ -460,7 +476,23 @@ function initWhatsApp() {
     whatsappManager.on('authenticated', () => mainWindow?.webContents.send('whatsapp:authenticated'))
     whatsappManager.on('disconnected', r => mainWindow?.webContents.send('whatsapp:disconnected', r))
     whatsappManager.on('error', e => mainWindow?.webContents.send('whatsapp:error', e))
-    // whatsappManager.start() // Removed auto-start
+}
+
+async function autoConnectWhatsApp() {
+    // Wait a bit for window to be fully loaded
+    await new Promise(resolve => setTimeout(resolve, 1000))
+
+    const hasSession = await checkExistingWhatsAppSession()
+    if (hasSession) {
+        console.log('Found existing WhatsApp session, auto-connecting...')
+        await storage.addLog('info', 'Auto-connecting to WhatsApp with saved session')
+        whatsappManager.start()
+
+        // Notify the renderer about auto-connect attempt
+        mainWindow?.webContents.send('whatsapp:auto-connecting')
+    } else {
+        console.log('No existing WhatsApp session found')
+    }
 }
 
 // ============================================
@@ -482,7 +514,8 @@ if (!gotTheLock) {
         await initStorage(app.getPath('userData'))
         setupIPC()
         createWindow()
-        initWhatsApp() // Initializes manager but does not start process
+        initWhatsApp() // Initializes manager and event listeners
+        await autoConnectWhatsApp() // Auto-connect if session exists
     })
 
     app.on('window-all-closed', () => {

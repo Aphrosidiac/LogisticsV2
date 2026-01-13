@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onWhatsAppReady: (cb) => { ipcRenderer.on('whatsapp:ready', () => cb()); return () => ipcRenderer.removeAllListeners('whatsapp:ready') },
     onWhatsAppDisconnected: (cb) => { ipcRenderer.on('whatsapp:disconnected', (e, r) => cb(r)); return () => ipcRenderer.removeAllListeners('whatsapp:disconnected') },
     onWhatsAppError: (cb) => { ipcRenderer.on('whatsapp:error', (e, err) => cb(err)); return () => ipcRenderer.removeAllListeners('whatsapp:error') },
+    onWhatsAppAutoConnecting: (cb) => { ipcRenderer.on('whatsapp:auto-connecting', () => cb()); return () => ipcRenderer.removeAllListeners('whatsapp:auto-connecting') },
 
     // Admin
     getAdminNumbers: () => ipcRenderer.invoke('admin:getNumbers'),

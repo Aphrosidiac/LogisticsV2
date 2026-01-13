@@ -391,6 +391,15 @@ function setupWhatsAppListeners() {
     window.electronAPI.onWhatsAppError(err => {
         console.error('WhatsApp error:', err)
     })
+
+    window.electronAPI.onWhatsAppAutoConnecting(() => {
+        console.log('Auto-connecting to WhatsApp...')
+        // Show reconnecting status if on WhatsApp section
+        const waStartContainer = document.getElementById('wa-start-container')
+        if (waStartContainer) {
+            waStartContainer.innerHTML = '<p style="color: #25D366; text-align: center;">🔄 Reconnecting to WhatsApp session...</p>'
+        }
+    })
 }
 
 async function startWhatsAppConnection() {
