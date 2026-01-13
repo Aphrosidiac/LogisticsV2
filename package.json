@@ -1,0 +1,34 @@
+{
+  "name": "logistics-distribution-tool",
+  "version": "1.0.0",
+  "description": "Windows Electron.js logistics tool for order distribution and WhatsApp notifications",
+  "main": "main.js",
+  "scripts": {
+    "start": "powershell -Command \"$env:ELECTRON_RUN_AS_NODE=$null; & 'node_modules\\electron\\dist\\electron.exe' .\"",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.3",
+    "whatsapp-web.js": "^1.26.0"
+  },
+  "devDependencies": {
+    "electron": "^25.9.8",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.logistics.distributiontool",
+    "productName": "Logistics Distribution Tool",
+    "win": {
+      "target": "nsis"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "whatsapp-process.js"
+    ]
+  }
+}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+    <title>Logistics Distribution Tool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🚚</span>
+                <span class="logo-text">Logistics</span>
+            </div>
+            <ul class="nav-list">
+                <li><button class="nav-item active" data-section="dashboard">📊 Dashboard</button></li>
+                <li><button class="nav-item" data-section="sheets">📋 Google Sheets</button></li>
+                <li><button class="nav-item" data-section="distribution">📦 Distribution</button></li>
+                <li><button class="nav-item" data-section="whatsapp">💬 WhatsApp</button></li>
+                <li><button class="nav-item" data-section="admin">⚙️ Admin Settings</button></li>
+                <li><button class="nav-item" data-section="logs">📝 Logs</button></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div id="wa-status" class="status-indicator disconnected">
+                    <span class="status-dot"></span>
+                    <span>WhatsApp Disconnected</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="section-dashboard" class="section active">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Overview of your logistics distribution system</p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">📋</div>
+                        <div>
+                            <div class="stat-value" id="stat-orders">0</div>
+                            <div class="stat-label">Orders</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👤</div>
+                        <div>
+                            <div class="stat-value" id="stat-drivers">0</div>
+                            <div class="stat-label">Drivers</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📦</div>
+                        <div>
+                            <div class="stat-value" id="stat-pallets">0</div>
+                            <div class="stat-label">Total Pallets</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">🗺️</div>
+                        <div>
+                            <div class="stat-value" id="stat-zones">0</div>
+                            <div class="stat-label">Zones</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>⚡ Quick Actions</h3>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="showSection('sheets')">📋 Setup Sheets</button>
+                        <button class="btn btn-secondary" onclick="showSection('distribution')">📦 Calculate
+                            Distribution</button>
+                        <button class="btn btn-secondary" onclick="showSection('whatsapp')">💬 Connect WhatsApp</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sheets Section -->
+            <section id="section-sheets" class="section">
+                <h1 class="page-title">Google Sheets Setup</h1>
+                <p class="page-subtitle">Connect your Google Sheets to import orders and drivers</p>
+                <div class="card">
+                    <div class="alert alert-info">
+                        <strong>📋 Required Format:</strong><br>
+                        Sheet 1 (Orders): PALLETS, ZONE columns<br>
+                        Sheet 2 (Drivers): Name, Identifier columns<br>
+                        Sheet must be public ("Anyone with link can view")
+                    </div>
+                    <div class="form-group">
+                        <label>Google Sheets URL</label>
+                        <input type="text" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+                    </div>
+                    <button class="btn btn-primary" id="btn-fetch">📥 Fetch Data</button>
+                    <div id="sheets-result" class="result-area"></div>
+                </div>
+                <div id="data-preview"></div>
+            </section>
+
+            <!-- Distribution Section -->
+            <section id="section-distribution" class="section">
+                <h1 class="page-title">Distribution Preview</h1>
+                <p class="page-subtitle">Calculate and preview order distribution by zone and driver</p>
+                <div class="card">
+                    <div class="alert alert-info">
+                        <strong>📋 Distribution Rules:</strong><br>
+                        • Zones randomly assigned to drivers<br>
+                        • One driver may handle multiple zones<br>
+                        • A driver will NEVER mix zones<br>
+                        • Distribution balances PALLETS, not order count
+                    </div>
+                    <button class="btn btn-primary" id="btn-calculate">🎲 Calculate Distribution</button>
+                </div>
+                <div id="distribution-result"></div>
+            </section>
+
+            <!-- WhatsApp Section -->
+            <section id="section-whatsapp" class="section">
+                <h1 class="page-title">WhatsApp Connection</h1>
+                <p class="page-subtitle">Scan QR code to connect your WhatsApp account</p>
+                <div class="card center-content">
+                    <div id="wa-start-container">
+                        <div class="connection-icon" style="background: rgba(37, 211, 102, 0.1); color: var(--accent);">
+                            📱</div>
+                        <h3>Connect WhatsApp</h3>
+                        <p style="color:var(--text-secondary); margin-bottom: 24px;">Link your account to send
+                            distribution updates.</p>
+                        <button class="btn btn-primary" id="btn-connect-wa">Generate QR Code</button>
+                    </div>
+
+                    <div id="qr-container" style="display:none;">
+                        <div id="qr-loading">Initializing WhatsApp...</div>
+                        <img id="qr-code"
+                            style="display:none; width:256px; height:256px; border-radius:8px; margin-top:16px;">
+                    </div>
+                    <div id="wa-connected" style="display:none;">
+                        <div class="connection-icon connected">✓</div>
+                        <h3>WhatsApp Connected</h3>
+                        <p>Ready to send messages</p>
+                        <button class="btn btn-danger" id="btn-disconnect">Disconnect</button>
+                    </div>
+
+                    <div id="wa-instructions" class="qr-instructions" style="display:none;">
+                        <h3>How to Connect</h3>
+                        <ol>
+                            <li>Open WhatsApp on your phone</li>
+                            <li>Go to Settings → Linked Devices</li>
+                            <li>Tap "Link a Device"</li>
+                            <li>Scan the QR code above</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Section -->
+            <section id="section-admin" class="section">
+                <h1 class="page-title">Admin Settings</h1>
+                <p class="page-subtitle">Manage admin phone numbers and send notifications</p>
+                <div class="two-columns">
+                    <div class="card">
+                        <h3>📱 Admin Phone Numbers</h3>
+                        <div id="phone-chips"></div>
+                        <div class="form-group">
+                            <label>Add Admin Number (with country code)</label>
+                            <div class="input-group">
+                                <input type="text" id="new-phone" placeholder="e.g., 639123456789">
+                                <button class="btn btn-primary" id="btn-add-phone">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>📨 Send Notification</h3>
+                        <div id="send-requirements">
+                            <div class="requirement" id="req-wa">❌ WhatsApp Connected</div>
+                            <div class="requirement" id="req-admin">❌ Admin Numbers Added</div>
+                            <div class="requirement" id="req-dist">❌ Distribution Calculated</div>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-preview">👁️ Preview Message</button>
+                        <button class="btn btn-primary" id="btn-send" disabled>📨 Send to All Admins</button>
+                        <div id="send-result"></div>
+                    </div>
+                </div>
+                <div id="message-preview-modal" class="modal" style="display:none;">
+                    <div class="modal-content">
+                        <h3>📝 Message Preview</h3>
+                        <pre id="message-preview"></pre>
+                        <div class="button-group">
+                            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                            <button class="btn btn-primary" id="btn-confirm-send">Confirm & Send</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logs Section -->
+            <section id="section-logs" class="section">
+                <h1 class="page-title">Logs & Status</h1>
+                <p class="page-subtitle">View message history and error logs</p>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📝 Activity Log</h3>
+                        <button class="btn btn-danger btn-sm" id="btn-clear-logs">🗑️ Clear</button>
+                    </div>
+                    <div id="logs-list" class="logs-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
